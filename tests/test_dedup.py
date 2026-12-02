@@ -37,9 +37,9 @@ def test_two_different_openings_are_never_paired():
 
 
 def test_two_changes_on_one_page_are_not_duplicates():
-    a = make_signal(SITE_CHANGE, "New on the team: Ann, Animator", url="https://x/team")
+    a = make_signal(SITE_CHANGE, "New on the team: Ann, Animator", url="https://acme.example.com/team")
     b = make_signal(SITE_CHANGE, "Bo moved from Producer to Head of Production",
-                    url="https://x/team")
+                    url="https://acme.example.com/team")
     kept, _ = dedupe([a, b], RuleJudge())
     assert len(kept) == 2
 
