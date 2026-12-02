@@ -1,6 +1,6 @@
-"""The daily refresh: take the top of the ranked pool and rebuild every contact's signals.
+"""The refresh: take the top of the ranked pool and rebuild every contact's signals.
 
-The window IS the throttle. Whatever was selected gets refreshed, every day. There is no
+The window IS the throttle. Whatever was selected gets refreshed, every run. There is no
 per-contact "checked recently, skip it" gate: in production such a gate silently shrank a
 100-contact window to as few as 19, which starved the next step of fresh hooks. So the
 only exclusion is Tier E (never contact), and a runtime assertion fails loudly if any
@@ -65,7 +65,7 @@ class ContactResult:
 
 @dataclass
 class RefreshReport:
-    """Outcome of one daily refresh run."""
+    """Outcome of one refresh run."""
 
     window_size: int
     results: List[ContactResult] = field(default_factory=list)

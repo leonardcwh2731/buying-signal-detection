@@ -12,8 +12,8 @@ changed; only a meaningful change reaches the classifier. Two modes:
 A site rebuild changes everything at once. Instead of emitting dozens of false "new" items
 it returns a single redesign verdict, which is never promoted to a signal.
 
-This demo is static-only: snapshots are pre-fetched fixtures. Production escalates to a
-headless browser when a page is a script shell.
+This demo is static-only: snapshots are pre-fetched fixtures. Production escalated to a
+headless browser when a page was a script shell, and retired the step on 2026-09-28.
 """
 
 from __future__ import annotations
@@ -126,7 +126,7 @@ class SiteChangeClassifier(Protocol):
 class RuleSiteClassifier:
     """Deterministic labeller for set diffs; prose diffs get a low-confidence label.
 
-    Production uses one small LLM call here, and only on diffs the engine already passed.
+    Production used one small LLM call here, and only on diffs the engine already passed.
     """
 
     _LABELS = {"case_studies": "new_work", "services": "new_service"}

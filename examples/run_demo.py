@@ -18,7 +18,7 @@ from buying_signals.refresh import RefreshReport, persist, run_refresh
 from buying_signals.sources import FixtureSources, load_contacts
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample"
-WINDOW = 10  # demo window; production refreshes the top 100
+WINDOW = 10  # demo window; production's daily run (off by default) uses the top 100
 EMAILS_TO_SEND = 3
 
 

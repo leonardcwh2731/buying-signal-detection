@@ -1,9 +1,10 @@
 """External data behind small interfaces, plus a fixture-backed mock.
 
-Production reads LinkedIn profiles and posts, a news feed, a jobs endpoint and the
-company website. Here every one of those is a method on `SignalSources`, and
-`FixtureSources` answers from the JSON files in data/sample/. It also counts calls, so the
-demo can show that company-level lookups happen once per company, not once per contact.
+Production reads LinkedIn profiles and posts, a news feed and a jobs endpoint (it also
+read the company website until that step was retired on 2026-09-28). Here every one of
+those is a method on `SignalSources`, and `FixtureSources` answers from the JSON files in
+data/sample/. It also counts calls, so the demo can show that company-level lookups happen
+once per company, not once per contact.
 """
 
 from __future__ import annotations

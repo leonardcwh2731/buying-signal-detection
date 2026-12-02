@@ -1,4 +1,4 @@
-# Buying Signal Detection: a current, believable reason to reach out to every dormant contact, every day
+# Buying Signal Detection: a current, believable reason to reach out to every dormant contact
 
 > Part of Relationship Digest, a system I built and run in production for B2B creative agencies. See the [hub repo](https://github.com/leonardcwh2731/relationship-digest).
 
@@ -8,10 +8,10 @@ An agency founder has hundreds of past clients and contacts who have gone quiet.
 
 ## What this does
 
-- **Refreshes** a ranked window of contacts every day and turns profile, post, news, job and website data into typed, dated signals.
+- **Refreshes** a ranked window of contacts and turns profile, post, news and job-opening data into typed, dated signals. (The demo also reads company websites; production retired that step, see below.)
 - **Prunes** job-change signals that are provably older than about six months, and dates every move by the real role start date, never by when we noticed it.
 - **Removes duplicates** across sources: one product launch covered by two outlets, or a "we're hiring" post plus the job posting for the same role, shows up once.
-- **Rejects signals that do not fit the person's role**, then picks one best hook per contact with a plain-English reason.
+- **Rejects company news that does not fit the person's role**, then picks one best hook per contact with a plain-English reason.
 - **Burns** every signal used in a sent email so it is never offered for that contact again.
 
 ## How it works
@@ -19,14 +19,13 @@ An agency founder has hundreds of past clients and contacts who have gone quiet.
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
-    R[("Ranked<br/>contacts")] --> W["Pick today's<br/>contacts,<br/>buyers first"]
+    R[("Ranked<br/>contacts")] --> W["Pick the<br/>contacts,<br/>buyers first"]
     W --> P["Check job<br/>changes<br/>(RapidAPI)"]
     W --> L["Read their<br/>posts<br/>(RapidAPI)"]
     W --> C{"Company seen<br/>this run?"}
     C -->|"no"| N["Find news<br/>(Google<br/>News, Apify)"]
     C -->|"no"| J["Find job<br/>openings<br/>(RapidAPI)"]
-    C -->|"no"| S["Spot website<br/>changes"]
-    P & L & N & J & S --> M["Merge, drop<br/>stale job<br/>moves"]
+    P & L & N & J --> M["Merge, drop<br/>stale job<br/>moves"]
     M --> D["Remove<br/>duplicates<br/>(Claude)"]
     D --> B["Drop used or<br/>off-role<br/>signals"]
     B --> H["Pick the<br/>best hook"]
@@ -34,16 +33,22 @@ flowchart LR
     BL --> B
 ```
 
-1. **Pick today's contacts.** Every day the top 100 contacts worth suggesting are refreshed (buyers first, people who can introduce others fill the rest), and the whole pool once a week. Every picked contact is refreshed; only do-not-contact people (Tier E) are left out. The run stops if any picked contact would be skipped.
-2. **Find signals.** Job changes come from the person's LinkedIn job history and start dates; posts must be their own and recent (both from RapidAPI, 20 workers sharing one limit of 300 requests a minute). News comes from a Google News search run through Apify (at most 4 at once). Job openings come from the same RapidAPI account. Websites are read as plain pages first and opened in a real browser only when the page needs one to show its content. News, job openings and website changes belong to the company, so each is fetched once per company per run.
-3. **Merge, drop stale job moves, remove duplicates.** Saved job-move signals older than the freshness window are dropped. Likely duplicates are flagged cheaply (same link, a job title quoted in a post, overlapping words) and confirmed by Claude; the copy closest to the source wins. Website changes that pass a fixed rule are labelled by Claude.
-4. **Drop used or off-role signals, pick the best hook.** Signals already used in an email, or that do not fit the person's role, are removed before scoring, so they cannot win. The rest are scored by type and age, and the top one becomes the hook. No usable signal is a fine result: the email then leans on shared history.
+1. **Pick the contacts.** A weekly run refreshes every contact in the pool worth suggesting. A daily run over the top 100 (buyers first, people who can introduce others fill the rest) also exists, but it is switched off by default and turned on per client. Every picked contact is refreshed; only do-not-contact people (Tier E) are left out. The run stops if any picked contact would be skipped.
+2. **Find signals.** Job changes come from the person's LinkedIn job history and start dates; posts must be their own and recent (both from RapidAPI, 20 workers sharing one limit of 300 requests a minute). News comes from a Google News search run through Apify (at most 4 at once). Job openings come from the same RapidAPI account. News and job openings belong to the company, so each is fetched once per company per run.
+3. **Merge, drop stale job moves, remove duplicates.** Saved job-move signals older than the freshness window are dropped. Likely duplicates are flagged cheaply (same link, a job title quoted in a post, overlapping words) and confirmed by Claude; the copy closest to the source wins. In production the stale-move pruning runs during the refresh; duplicate removal and the steps below run when a digest is built.
+4. **Drop used or off-role signals, pick the best hook.** Signals already used in an email, and company news that does not fit the person's role, are removed first, so they cannot win. In production the follow-up digest then takes the freshest remaining signal, and the daily digest hands the remaining signals to the drafting model, which chooses. The demo scores them by type and age instead. No usable signal is a fine result: the email then leans on shared history.
+
+### Where the demo differs from production
+
+- **Website changes:** the demo diffs company web pages and labels the changes. Production ran this step until 2026-09-28 and then retired it (most agency sites needed a headless browser, which cost memory and time). Its code here is kept as a worked example.
+- **Role fit:** production applies the role-fit test to company news only. The demo also tests job openings and website changes, and lets executives take any company-level signal.
+- **Hook choice:** see step 4.
 
 More detail in [docs/architecture.md](docs/architecture.md).
 
 ## Results in production
 
-- Signals tracked across **25,000 contacts**, refreshed daily for each client's top 100 and weekly for the whole digestible pool.
+- Signals tracked across **25,000 contacts**, refreshed by the weekly run across each client's pool of contacts worth suggesting.
 - Before the burn ledger, the same signal type opened one contact's email **12 times**. The burn ledger now withholds a used signal, so nothing downstream can pick it again.
 - An age-based "checked recently" gate once shrank the daily window from **100 to as few as 19** contacts without any error. The gate was removed and the runtime assertion added; it is pinned by a test here.
 
@@ -120,6 +125,6 @@ All names, companies and domains above are synthetic.
 - **Python 3.9+**, standard library only at runtime; SQLite for the burn ledger here, **Supabase Postgres** in production.
 - **RapidAPI Professional Network Data API**: LinkedIn profiles, posts and company jobs (`adapters/rapidapi_linkedin.py`, shared 300/min token bucket).
 - **Apify** running a Google News RSS actor: company news (`adapters/apify_google_news.py`, 4 concurrent runs).
-- **Playwright** (headless Chromium) for JavaScript-shell websites after a static fetch (`adapters/site_fetcher.py`).
-- **Anthropic Claude** (Haiku) for the duplicate judge and website-change labels (`adapters/claude.py`).
+- **Playwright** (headless Chromium) for JavaScript-shell websites after a static fetch (`adapters/site_fetcher.py`); used by the website-change step, which production retired.
+- **Anthropic Claude** (Haiku) for the duplicate judge, plus the website-change labels in the demo (`adapters/claude.py`).
 - pytest, ruff, GitHub Actions, gitleaks.

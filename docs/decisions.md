@@ -6,7 +6,7 @@
 
 **Why.** An earlier version kept a per-tier age cadence on top of the window. Nothing errored; the window just quietly shrank (in production, from 100 down to as few as 19), and the step that picks contacts was left with a thin, stale pool. A silent shrink is the worst failure mode because the output still looks normal.
 
-**Production cadence.** Top 100 digestible contacts daily, buyers first with connectors topping up the window, and the whole digestible pool weekly.
+**Production cadence.** The whole digestible pool weekly. A daily run over the top 100 digestible contacts (buyers first, connectors topping up the window) exists but is switched off by default and turned on per client.
 
 **Trade-off.** More API calls per day than a cadence would make. The window size is the single knob for cost, which is easier to reason about than per-tier timers.
 
@@ -36,6 +36,8 @@
 
 **Trade-off.** Some weak hooks get through for odd titles. That is cheaper than an empty hook pool.
 
+**Production note.** Production applies this test to company news only; job openings are matched to the contact when they are selected, and there is no executive exception.
+
 ## 5. Burn by withholding, on send
 
 **Decision.** When an email built on a signal is sent, record (contact, signal key) in a ledger. Before ranking, drop every burned signal. No expiry. Previews never burn. If the ledger cannot be read, treat nothing as burned.
@@ -45,6 +47,8 @@
 **Trade-off.** A strong signal is spent after one use, so some contacts end up with no hook. That is fine: the email then leans on shared history, which is still a real reason to write.
 
 ## 6. Website diffs are deterministic; only real changes reach a classifier
+
+**Status.** Production retired the website-change step on 2026-09-28: most agency sites needed a headless browser to read, which cost too much memory and time. The design below is kept as a worked example.
 
 **Decision.** Listing and team pages are compared as item sets; prose pages by word-level diff with a significance floor. Near-total turnover is a redesign and never becomes a signal. Only significant, non-redesign diffs are labelled, and only high or medium confidence labels are kept.
 

@@ -1,7 +1,8 @@
 """Claude (Anthropic) adapters: the duplicate judge and the website-change classifier.
 
-Used only when ANTHROPIC_API_KEY is set. Production uses a small, fast model for both, and
-only on inputs the deterministic step already shortlisted, so most contacts cost nothing.
+Used only when ANTHROPIC_API_KEY is set. Production uses a small, fast model, and only on
+inputs the deterministic step already shortlisted, so most contacts cost nothing. (The
+website-change classifier was retired in production on 2026-09-28.)
 """
 
 from __future__ import annotations

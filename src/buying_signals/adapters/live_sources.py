@@ -2,7 +2,8 @@
 
 Lookups the contact record does not carry (profile URL, job-postings company id, the
 company's key page URLs) are passed in at construction. In production the previous website
-snapshot lives in Supabase Postgres; here it is kept in memory for the life of the object.
+snapshot lived in Supabase Postgres (the website step was retired on 2026-09-28); here it
+is kept in memory for the life of the object.
 """
 
 from __future__ import annotations
