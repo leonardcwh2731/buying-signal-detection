@@ -5,30 +5,30 @@
 ```mermaid
 flowchart TD
     subgraph Select
-        POOL[(Ranked pool, Supabase Postgres)] --> WIN[select_window<br/>buyers first, Tier A/B/C]
+        POOL[("Ranked pool,<br/>Supabase Postgres")] --> WIN["select_window<br/>buyers first, Tier<br/>A/B/C"]
         WIN --> GUARD{should_refresh<br/>for every contact?}
         GUARD -- no --> FAIL[AssertionError:<br/>window shrank]
     end
 
     subgraph Detect["Detect (per contact)"]
-        GUARD -- yes --> PROF[RapidAPI LinkedIn profile] --> MOVES[job_moves.detect_job_moves]
-        GUARD -- yes --> POSTS[RapidAPI LinkedIn posts] --> PS[posts_news.post_signals]
+        GUARD -- yes --> PROF["RapidAPI LinkedIn<br/>profile"] --> MOVES["job_moves.detect_job_moves"]
+        GUARD -- yes --> POSTS["RapidAPI LinkedIn<br/>posts"] --> PS["posts_news.post_signals"]
     end
 
-    subgraph Company["Detect (once per company per run)"]
+    subgraph Company["Detect (once per<br/>company per run)"]
         GUARD -- yes --> CACHE{in company cache?}
-        CACHE -- no --> NEWS[Google News RSS via Apify] --> NS[posts_news.news_signals]
-        CACHE -- no --> JOBS[RapidAPI company jobs] --> HS[hiring.hiring_signals]
-        CACHE -- no --> SITE[Static fetch, Playwright if JS shell] --> DIFF[site_changes.diff_snapshots] --> CLS[Claude classifier] --> SS[site_signals]
+        CACHE -- no --> NEWS["Google News RSS via<br/>Apify"] --> NS["posts_news.news_signals"]
+        CACHE -- no --> JOBS["RapidAPI company<br/>jobs"] --> HS["hiring.hiring_signals"]
+        CACHE -- no --> SITE["Static fetch,<br/>Playwright if JS<br/>shell"] --> DIFF["site_changes.diff_snapshots"] --> CLS[Claude classifier] --> SS[site_signals]
     end
 
-    MOVES & PS & NS & HS & SS --> MERGE[merge with stored signals<br/>by signal key]
-    MERGE --> PRUNE[job_moves.prune_stale_job_signals]
-    PRUNE --> DEDUP[dedup.dedupe<br/>shortlist + Claude judge + precedence]
+    MOVES & PS & NS & HS & SS --> MERGE["merge with stored<br/>signals<br/>by signal key"]
+    MERGE --> PRUNE["job_moves.prune_stale_job_signals"]
+    PRUNE --> DEDUP["dedup.dedupe<br/>shortlist + Claude<br/>judge + precedence"]
     DEDUP --> BURN[burn.drop_burned]
     BURN --> FIT[function_fit.fits]
     FIT --> HOOK[hook.best_hook]
-    HOOK --> OUT[Hook + reason per contact]
+    HOOK --> OUT["Hook + reason per<br/>contact"]
     OUT -. on send .-> LEDGER[(BurnLedger, SQLite)]
     LEDGER -.-> BURN
 ```

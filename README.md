@@ -18,16 +18,16 @@ An agency founder has hundreds of past clients and contacts who have gone quiet.
 
 ```mermaid
 flowchart LR
-    R[(Ranked contact pool<br/>Supabase Postgres)] --> W[Select window<br/>buyers first, connectors top up]
-    W --> P[RapidAPI LinkedIn profile:<br/>job change / promotion / new role]
-    W --> L[RapidAPI LinkedIn posts]
+    R[(Ranked contact pool<br/>Supabase Postgres)] --> W["Select window<br/>buyers first,<br/>connectors top up"]
+    W --> P["RapidAPI LinkedIn<br/>profile:<br/>job change /<br/>promotion / new role"]
+    W --> L["RapidAPI LinkedIn<br/>posts"]
     W --> C{Company already<br/>fetched this run?}
-    C -- no --> N[Google News RSS via Apify:<br/>classify, dedupe titles]
-    C -- no --> J[RapidAPI company jobs:<br/>recency, country, dept]
-    C -- no --> S[Website: static fetch, Playwright<br/>for JS shells; snapshot diff]
-    P & L & N & J & S --> M[Merge with stored signals]
+    C -- no --> N["Google News RSS via<br/>Apify:<br/>classify, dedupe<br/>titles"]
+    C -- no --> J["RapidAPI company<br/>jobs:<br/>recency, country,<br/>dept"]
+    C -- no --> S["Website: static<br/>fetch, Playwright<br/>for JS shells;<br/>snapshot diff"]
+    P & L & N & J & S --> M["Merge with stored<br/>signals"]
     M --> X[Prune stale moves]
-    X --> D[Cross-source dedup<br/>shortlist + Claude judge]
+    X --> D["Cross-source dedup<br/>shortlist + Claude<br/>judge"]
     D --> B[Drop burned signals]
     B --> F[Function fit<br/>vs job title]
     F --> H[Best hook + reason]
