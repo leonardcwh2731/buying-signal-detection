@@ -6,6 +6,8 @@
 
 **Why.** An earlier version kept a per-tier age cadence on top of the window. Nothing errored; the window just quietly shrank (in production, from 100 down to as few as 19), and the step that picks contacts was left with a thin, stale pool. A silent shrink is the worst failure mode because the output still looks normal.
 
+**Production cadence.** Top 100 digestible contacts daily, buyers first with connectors topping up the window, and the whole digestible pool weekly.
+
 **Trade-off.** More API calls per day than a cadence would make. The window size is the single knob for cost, which is easier to reason about than per-tier timers.
 
 ## 2. Date moves by role start, and prune what is provably old

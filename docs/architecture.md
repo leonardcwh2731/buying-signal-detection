@@ -5,26 +5,26 @@
 ```mermaid
 flowchart TD
     subgraph Select
-        POOL[(Ranked contact pool)] --> WIN[select_window<br/>top N, Tier A/B/C]
+        POOL[(Ranked pool, Supabase Postgres)] --> WIN[select_window<br/>buyers first, Tier A/B/C]
         WIN --> GUARD{should_refresh<br/>for every contact?}
         GUARD -- no --> FAIL[AssertionError:<br/>window shrank]
     end
 
     subgraph Detect["Detect (per contact)"]
-        GUARD -- yes --> PROF[sources.positions] --> MOVES[job_moves.detect_job_moves]
-        GUARD -- yes --> POSTS[sources.posts] --> PS[posts_news.post_signals]
+        GUARD -- yes --> PROF[RapidAPI LinkedIn profile] --> MOVES[job_moves.detect_job_moves]
+        GUARD -- yes --> POSTS[RapidAPI LinkedIn posts] --> PS[posts_news.post_signals]
     end
 
     subgraph Company["Detect (once per company per run)"]
         GUARD -- yes --> CACHE{in company cache?}
-        CACHE -- no --> NEWS[sources.news] --> NS[posts_news.news_signals]
-        CACHE -- no --> JOBS[sources.jobs] --> HS[hiring.hiring_signals]
-        CACHE -- no --> SITE[sources.site_pages] --> DIFF[site_changes.diff_snapshots] --> CLS[classifier] --> SS[site_signals]
+        CACHE -- no --> NEWS[Google News RSS via Apify] --> NS[posts_news.news_signals]
+        CACHE -- no --> JOBS[RapidAPI company jobs] --> HS[hiring.hiring_signals]
+        CACHE -- no --> SITE[Static fetch, Playwright if JS shell] --> DIFF[site_changes.diff_snapshots] --> CLS[Claude classifier] --> SS[site_signals]
     end
 
     MOVES & PS & NS & HS & SS --> MERGE[merge with stored signals<br/>by signal key]
     MERGE --> PRUNE[job_moves.prune_stale_job_signals]
-    PRUNE --> DEDUP[dedup.dedupe<br/>shortlist + judge + precedence]
+    PRUNE --> DEDUP[dedup.dedupe<br/>shortlist + Claude judge + precedence]
     DEDUP --> BURN[burn.drop_burned]
     BURN --> FIT[function_fit.fits]
     FIT --> HOOK[hook.best_hook]
@@ -48,7 +48,11 @@ flowchart TD
 | `burn.py` | SQLite burn ledger and `drop_burned`. |
 | `hook.py` | Scoring by type and age; best hook with a readable reason. |
 | `refresh.py` | The daily run: window, company cache, per-contact pipeline, report. |
-| `llm.py` | Optional Anthropic judge for duplicates (used only if `ANTHROPIC_API_KEY` is set). |
+| `adapters/rapidapi_linkedin.py` | RapidAPI Professional Network Data API: profile positions, posts, company jobs; shared 300/min token bucket. |
+| `adapters/apify_google_news.py` | Google News RSS through an Apify actor; at most 4 concurrent runs, one retry on 402. |
+| `adapters/site_fetcher.py` | Static fetch, escalating to headless Chromium (Playwright) for JS shells. |
+| `adapters/claude.py` | Claude duplicate judge and website-change classifier; used only if `ANTHROPIC_API_KEY` is set. |
+| `adapters/live_sources.py` | `SignalSources` wired to the real adapters. Never used by the demo or tests. |
 
 ## Data flow and dates
 
@@ -59,7 +63,7 @@ Each signal carries two dates:
 
 Every recency rule reads `event_date`. Using the detection date is how an old role ends up described as "just started": the system noticed it today, so it looks new.
 
-## Windows (example values)
+## Windows (production values)
 
 | Rule | Window |
 |---|---|
@@ -75,9 +79,9 @@ Every recency rule reads `event_date`. Using the detection date is how an old ro
 
 | Concern | Production | Here |
 |---|---|---|
-| Profiles, posts, jobs | LinkedIn data API | `FixtureSources` |
-| News | News search feed plus an LLM event classifier | Fixture articles plus `KeywordNewsClassifier` |
-| Website | Static fetch, escalating to a headless browser for script-only pages | Static snapshots only |
-| Duplicate judge | Small LLM call on shortlisted pairs | `RuleJudge` (or `AnthropicJudge` if a key is set) |
-| Storage | Postgres | In-memory objects and SQLite |
-| Window | top 100 daily, whole reachable roster weekly | top 10 in the demo |
+| Profiles, posts, jobs | RapidAPI Professional Network Data API, 20 threads, 300 req/min | `FixtureSources` (real: `adapters/rapidapi_linkedin.py`) |
+| News | Google News RSS via an Apify actor (4 concurrent runs), LLM event classifier | Fixture articles plus `KeywordNewsClassifier` |
+| Website | Static fetch, then headless Chromium (Playwright) for JS shells | Static snapshots only (real: `adapters/site_fetcher.py`) |
+| Duplicate judge, site labels | Claude, only on shortlisted pairs / significant diffs | `RuleJudge`, `RuleSiteClassifier` (real: `adapters/claude.py`) |
+| Storage | Supabase Postgres | In-memory objects and SQLite |
+| Window | top 100 digestible contacts daily (buyers first, connectors top up), whole digestible pool weekly | top 10 in the demo |

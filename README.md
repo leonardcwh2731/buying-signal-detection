@@ -18,16 +18,16 @@ An agency founder has hundreds of past clients and contacts who have gone quiet.
 
 ```mermaid
 flowchart LR
-    R[(Ranked contact pool)] --> W[Select top-N window<br/>Tier A/B/C only]
-    W --> P[Profile: job change /<br/>promotion / new role]
-    W --> L[Recent original posts]
+    R[(Ranked contact pool<br/>Supabase Postgres)] --> W[Select window<br/>buyers first, connectors top up]
+    W --> P[RapidAPI LinkedIn profile:<br/>job change / promotion / new role]
+    W --> L[RapidAPI LinkedIn posts]
     W --> C{Company already<br/>fetched this run?}
-    C -- no --> N[News: classify,<br/>dedupe titles]
-    C -- no --> J[Job postings:<br/>recency, country, dept]
-    C -- no --> S[Website: snapshot diff<br/>meaningful vs noise]
+    C -- no --> N[Google News RSS via Apify:<br/>classify, dedupe titles]
+    C -- no --> J[RapidAPI company jobs:<br/>recency, country, dept]
+    C -- no --> S[Website: static fetch, Playwright<br/>for JS shells; snapshot diff]
     P & L & N & J & S --> M[Merge with stored signals]
     M --> X[Prune stale moves]
-    X --> D[Cross-source dedup<br/>shortlist + judge]
+    X --> D[Cross-source dedup<br/>shortlist + Claude judge]
     D --> B[Drop burned signals]
     B --> F[Function fit<br/>vs job title]
     F --> H[Best hook + reason]
@@ -35,16 +35,16 @@ flowchart LR
     BL --> B
 ```
 
-1. **Window.** Take the top N reachable contacts by rank. Every one of them is refreshed; Tier E (do not contact) is the only exclusion. A runtime assertion fails the run if any selected contact would be skipped.
-2. **Detect.** Job moves come from the position list and its start dates. Posts must be original and recent. News, job postings and website diffs are company-level, so each is fetched once per company per run and shared by every contact there.
-3. **Clean.** Stored move signals older than the freshness window are pruned. Duplicates are shortlisted cheaply (same link, a job title quoted in a post, word overlap) and confirmed by a judge; the most first-party copy survives.
+1. **Window.** Production refreshes the top 100 digestible contacts every day (buyers first, connectors top up the window) and the whole digestible pool once a week. Every selected contact is refreshed; Tier E (do not contact) is the only exclusion. A runtime assertion fails the run if any selected contact would be skipped.
+2. **Detect.** Job moves come from the LinkedIn position list and its start dates; posts must be original and recent (RapidAPI Professional Network Data API, 20 worker threads sharing one 300 requests/minute limiter). News comes from a Google News RSS search run through an Apify actor (capped at 4 concurrent runs). Job postings come from the same RapidAPI account. Websites are fetched statically first and rendered in headless Chromium (Playwright) only when the page is a JavaScript shell. News, jobs and website diffs are company-level, so each is fetched once per company per run.
+3. **Clean.** Stored move signals older than the freshness window are pruned. Duplicates are shortlisted cheaply (same link, a job title quoted in a post, word overlap) and confirmed by Claude; the most first-party copy survives. Website diffs that pass the deterministic gate are labelled by Claude.
 4. **Choose.** Burned and unfit signals are removed before scoring, so they cannot win. The rest are scored by type and age, and the top one becomes the hook. No usable signal is a valid result: the email then leans on shared history.
 
 More detail in [docs/architecture.md](docs/architecture.md).
 
 ## Results in production
 
-- Signals tracked across **25,000 contacts**.
+- Signals tracked across **25,000 contacts**, refreshed daily for each client's top 100 and weekly for the whole digestible pool.
 - Before the burn ledger, the same signal type opened one contact's email **12 times**. The burn ledger now withholds a used signal, so nothing downstream can pick it again.
 - An age-based "checked recently" gate once shrank the daily window from **100 to as few as 19** contacts without any error. The gate was removed and the runtime assertion added; it is pinned by a test here.
 
@@ -54,11 +54,11 @@ More detail in [docs/architecture.md](docs/architecture.md).
 pip install -e . && python examples/run_demo.py
 ```
 
-No keys needed. The demo runs on synthetic fixtures (`python scripts/make_sample_data.py` regenerates them). Trimmed output:
+No keys needed: every source is a fixture-backed mock by default. The real adapters live in `src/buying_signals/adapters/` and switch on only when you wire them in with keys from `.env`. The demo runs on synthetic fixtures (`python scripts/make_sample_data.py` regenerates them). Trimmed output:
 
 ```text
 Buying-signal refresh demo  |  today = 2026-03-16  |  13 contacts
-Window: top 10 reachable contacts by rank (3 left out: Tier D/E or ranked below the window). All 10 refreshed; no age-based skips.
+Window: top 10 reachable contacts by rank (buyers first, connectors top up; 3 left out: Tier D/E or past the window). All 10 refreshed; no age-based skips.
 
 Website diffs (static snapshots)
 --------------------------------
@@ -118,4 +118,9 @@ All names, companies and domains above are synthetic.
 
 ## Stack
 
-Python 3.9+, standard library only at runtime (SQLite for the burn ledger). Pluggable sources for LinkedIn profiles and posts, news search, job postings and website snapshots (mocked here). Optional Anthropic Claude adapter for the duplicate judge. pytest, ruff, GitHub Actions, gitleaks.
+- **Python 3.9+**, standard library only at runtime; SQLite for the burn ledger here, **Supabase Postgres** in production.
+- **RapidAPI Professional Network Data API**: LinkedIn profiles, posts and company jobs (`adapters/rapidapi_linkedin.py`, shared 300/min token bucket).
+- **Apify** running a Google News RSS actor: company news (`adapters/apify_google_news.py`, 4 concurrent runs).
+- **Playwright** (headless Chromium) for JavaScript-shell websites after a static fetch (`adapters/site_fetcher.py`).
+- **Anthropic Claude** (Haiku) for the duplicate judge and website-change labels (`adapters/claude.py`).
+- pytest, ruff, GitHub Actions, gitleaks.
