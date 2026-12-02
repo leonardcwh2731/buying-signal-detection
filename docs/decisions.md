@@ -6,7 +6,7 @@
 
 **Why.** An earlier version kept a per-tier age cadence on top of the window. Nothing errored; the window just quietly shrank (in production, from 100 down to as few as 19), and the step that picks contacts was left with a thin, stale pool. A silent shrink is the worst failure mode because the output still looks normal.
 
-**Production cadence.** The whole digestible pool weekly. A daily run over the top 100 digestible contacts (buyers first, connectors topping up the window) exists but is switched off by default and turned on per client.
+**Production cadence.** A weekly signal refresh over the whole digestible pool.
 
 **Trade-off.** More API calls per day than a cadence would make. The window size is the single knob for cost, which is easier to reason about than per-tier timers.
 

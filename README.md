@@ -33,7 +33,7 @@ flowchart LR
     BL --> B
 ```
 
-1. **Pick the contacts.** A weekly run refreshes every contact in the pool worth suggesting. A daily run over the top 100 (buyers first, people who can introduce others fill the rest) also exists, but it is switched off by default and turned on per client. Every picked contact is refreshed; only do-not-contact people (Tier E) are left out. The run stops if any picked contact would be skipped.
+1. **Pick the contacts.** A weekly signal refresh covers every contact in the pool worth suggesting. Every picked contact is refreshed; only do-not-contact people (Tier E) are left out. The run stops if any picked contact would be skipped.
 2. **Find signals.** Job changes come from the person's LinkedIn job history and start dates; posts must be their own and recent (both from RapidAPI, 20 workers sharing one limit of 300 requests a minute). News comes from a Google News search run through Apify (at most 4 at once). Job openings come from the same RapidAPI account. News and job openings belong to the company, so each is fetched once per company per run.
 3. **Merge, drop stale job moves, remove duplicates.** Saved job-move signals older than the freshness window are dropped. Likely duplicates are flagged cheaply (same link, a job title quoted in a post, overlapping words) and confirmed by Claude; the copy closest to the source wins. In production the stale-move pruning runs during the refresh; duplicate removal and the steps below run when a digest is built.
 4. **Drop used or off-role signals, pick the best hook.** Signals already used in an email, and company news that does not fit the person's role, are removed first, so they cannot win. In production the follow-up digest then takes the freshest remaining signal, and the daily digest hands the remaining signals to the drafting model, which chooses. The demo scores them by type and age instead. No usable signal is a fine result: the email then leans on shared history.
@@ -50,7 +50,7 @@ More detail in [docs/architecture.md](docs/architecture.md).
 
 - Signals tracked across **25,000 contacts**, refreshed by the weekly run across each client's pool of contacts worth suggesting.
 - Before the burn ledger, the same signal type opened one contact's email **12 times**. The burn ledger now withholds a used signal, so nothing downstream can pick it again.
-- An age-based "checked recently" gate once shrank the daily window from **100 to as few as 19** contacts without any error. The gate was removed and the runtime assertion added; it is pinned by a test here.
+- An age-based "checked recently" gate once shrank a top-100 refresh window to **as few as 19** contacts without any error. The gate was removed and the runtime assertion added; it is pinned by a test here.
 
 ## Run it in 2 minutes
 

@@ -30,7 +30,7 @@ from .posts_news import KeywordNewsClassifier, NewsClassifier, news_signals, pos
 from .site_changes import RuleSiteClassifier, SiteChangeClassifier, diff_snapshots, site_signals
 from .sources import SignalSources
 
-DAILY_WINDOW = 100  # production value: daily window; weekly runs cover the whole pool
+DEFAULT_WINDOW = 100  # example window size; production refreshes the whole pool weekly
 REACHABLE_TIERS = ("A", "B", "C")
 
 
@@ -39,7 +39,7 @@ def should_refresh(contact: Contact) -> bool:
     return contact.tier != "E"
 
 
-def select_window(contacts: Sequence[Contact], size: int = DAILY_WINDOW) -> List[Contact]:
+def select_window(contacts: Sequence[Contact], size: int = DEFAULT_WINDOW) -> List[Contact]:
     """Top `size` reachable contacts: buyers first by rank, connectors top up the rest.
 
     Buyers-first is an ORDER, not an exclusion: a thin roster still fills the window with
@@ -144,7 +144,7 @@ def run_refresh(
     sources: SignalSources,
     ledger: BurnLedger,
     today: date,
-    window: int = DAILY_WINDOW,
+    window: int = DEFAULT_WINDOW,
     news_classifier: Optional[NewsClassifier] = None,
     site_classifier: Optional[SiteChangeClassifier] = None,
     judge: Optional[DuplicateJudge] = None,

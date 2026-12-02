@@ -88,4 +88,4 @@ Every recency rule reads `event_date`. Using the detection date is how an old ro
 | Website | Retired 2026-09-28 (was a static fetch, then headless Chromium for JS shells) | Static snapshots only (real: `adapters/site_fetcher.py`) |
 | Duplicate judge, site labels | Claude, only on shortlisted pairs (site labels retired with the website step) | `RuleJudge`, `RuleSiteClassifier` (real: `adapters/claude.py`) |
 | Storage | Supabase Postgres | In-memory objects and SQLite |
-| Window | whole digestible pool weekly; a daily top-100 run (buyers first, connectors top up) exists but is off by default | top 10 in the demo |
+| Window | weekly signal refresh over the whole digestible pool | top 10 in the demo |
