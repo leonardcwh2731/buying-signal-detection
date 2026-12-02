@@ -17,7 +17,7 @@ An agency founder has hundreds of past clients and contacts who have gone quiet.
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     R[("Ranked<br/>contacts")] --> W["Pick today's<br/>contacts,<br/>buyers first"]
     W --> P["Check job<br/>changes<br/>(RapidAPI)"]

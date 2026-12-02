@@ -3,7 +3,7 @@
 ## Flow
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TD
     subgraph Select["Pick people"]
         POOL[("Ranked<br/>contacts")] --> WIN["Buyers first<br/>from tiers<br/>A to C"]
