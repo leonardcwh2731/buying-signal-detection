@@ -1,0 +1,124 @@
+{
+  "c01": [
+    {
+      "title": "VP Marketing",
+      "company": "Lumen Goods",
+      "start": "2026-02-04",
+      "end": null
+    },
+    {
+      "title": "Director of Marketing",
+      "company": "Lumen Goods",
+      "start": "2023-03-12",
+      "end": "2026-02-03"
+    }
+  ],
+  "c02": [
+    {
+      "title": "Chief Financial Officer",
+      "company": "Lumen Goods",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c03": [
+    {
+      "title": "Creative Director",
+      "company": "Harbor & Pine",
+      "start": "2026-02-24",
+      "end": null
+    },
+    {
+      "title": "Art Director",
+      "company": "Tallgrass Outdoor",
+      "start": "2024-01-06",
+      "end": "2026-02-19"
+    }
+  ],
+  "c04": [
+    {
+      "title": "Brand Manager",
+      "company": "Copperleaf Health",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c05": [
+    {
+      "title": "Head of Growth",
+      "company": "Bluefin Apparel",
+      "start": "2024-04-15",
+      "end": null
+    },
+    {
+      "title": "Advisor",
+      "company": "Fernway Kitchens",
+      "start": "2026-02-14",
+      "end": null
+    }
+  ],
+  "c06": [
+    {
+      "title": "Director of Operations",
+      "company": "Tallgrass Outdoor",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c07": [
+    {
+      "title": "CEO",
+      "company": "Orchard Lane Studio",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c08": [
+    {
+      "title": "Sales Director",
+      "company": "Quarry Point Logistics",
+      "start": "2022-02-05",
+      "end": null
+    }
+  ],
+  "c09": [
+    {
+      "title": "Product Marketing Manager",
+      "company": "Bluefin Apparel",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c10": [
+    {
+      "title": "Marketing Director",
+      "company": "Fernway Kitchens",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c11": [
+    {
+      "title": "Brand Lead",
+      "company": "Fernway Kitchens",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c12": [
+    {
+      "title": "Account Director",
+      "company": "Quarry Point Logistics",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ],
+  "c13": [
+    {
+      "title": "Founder",
+      "company": "Orchard Lane Studio",
+      "start": "2023-09-28",
+      "end": null
+    }
+  ]
+}

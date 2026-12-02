@@ -1,0 +1,50 @@
+{
+  "lumengoods.example.com": [
+    {
+      "title": "Senior Software Engineer",
+      "posted_on": "2026-03-10",
+      "country": "US",
+      "location": "Remote",
+      "url": "https://jobs.example.com/l1"
+    },
+    {
+      "title": "Brand Designer",
+      "posted_on": "2026-03-06",
+      "country": "US",
+      "location": "Portland, OR",
+      "url": "https://jobs.example.com/l2"
+    },
+    {
+      "title": "Warehouse Associate",
+      "posted_on": "2026-03-04",
+      "country": "PH",
+      "location": "Manila",
+      "url": "https://jobs.example.com/l3"
+    },
+    {
+      "title": "Marketing Coordinator",
+      "posted_on": "2026-01-05",
+      "country": "US",
+      "location": "Portland, OR",
+      "url": "https://jobs.example.com/l4"
+    }
+  ],
+  "copperleafhealth.example.com": [
+    {
+      "title": "Senior Brand Designer",
+      "posted_on": "2026-03-12",
+      "country": "US",
+      "location": "Austin, TX",
+      "url": "https://jobs.example.com/k1"
+    }
+  ],
+  "quarrypointlogistics.example.com": [
+    {
+      "title": "Data Engineer",
+      "posted_on": "2026-03-08",
+      "country": "US",
+      "location": "Chicago, IL",
+      "url": "https://jobs.example.com/q1"
+    }
+  ]
+}

@@ -51,6 +51,14 @@ def overlap(a: str, b: str) -> float:
     return len(ta & tb) / min(len(ta), len(tb))
 
 
+def _same_url(a: Signal, b: Signal) -> bool:
+    """Same link = same item, except two website changes: their URL is the page,
+    and one page can hold several different changes."""
+    if a.type == SITE_CHANGE and b.type == SITE_CHANGE:
+        return False
+    return bool(a.url) and a.url == b.url
+
+
 def _job_title_inside(job: Signal, other: Signal) -> bool:
     if job.type != HIRING:
         return False
@@ -65,10 +73,10 @@ def candidate_pairs(items: Sequence[Signal]) -> List[Pair]:
         for j in range(i + 1, len(items)):
             a, b = items[i], items[j]
             if a.type == HIRING and b.type == HIRING:
-                if a.url and a.url == b.url:
+                if _same_url(a, b):
                     pairs.append((i, j))
                 continue  # two different openings are two happenings
-            if (a.url and a.url == b.url) or _job_title_inside(a, b) or _job_title_inside(b, a):
+            if _same_url(a, b) or _job_title_inside(a, b) or _job_title_inside(b, a):
                 pairs.append((i, j))
             elif overlap(a.summary, b.summary) >= PAIR_FLOOR:
                 pairs.append((i, j))
@@ -99,7 +107,7 @@ class RuleJudge:
         out: List[Pair] = []
         for i, j in pairs:
             a, b = items[i], items[j]
-            if (a.url and a.url == b.url) or _job_title_inside(a, b) or _job_title_inside(b, a):
+            if _same_url(a, b) or _job_title_inside(a, b) or _job_title_inside(b, a):
                 out.append((i, j))
                 continue
             ta, tb = tokens(a.summary) - noise, tokens(b.summary) - noise

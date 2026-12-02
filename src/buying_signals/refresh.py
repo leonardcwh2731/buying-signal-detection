@@ -27,7 +27,7 @@ from .hook import best_hook, rank_signals
 from .job_moves import detect_job_moves, prune_stale_job_signals
 from .models import Contact, Hook, Signal
 from .posts_news import KeywordNewsClassifier, NewsClassifier, news_signals, post_signals
-from .site_changes import RuleSiteClassifier, SiteChangeClassifier, site_signals
+from .site_changes import RuleSiteClassifier, SiteChangeClassifier, diff_snapshots, site_signals
 from .sources import SignalSources
 
 DAILY_WINDOW = 100  # example values
@@ -66,6 +66,7 @@ class RefreshReport:
     window_size: int
     results: List[ContactResult] = field(default_factory=list)
     company_lookups: Dict[str, int] = field(default_factory=dict)
+    site_log: List[Tuple[str, str, str]] = field(default_factory=list)  # (url, outcome, why)
 
 
 @dataclass
@@ -73,6 +74,7 @@ class _CompanyCache:
     news: Dict[str, List[Signal]] = field(default_factory=dict)
     jobs: Dict[str, List[Dict]] = field(default_factory=dict)
     site: Dict[str, List[Signal]] = field(default_factory=dict)
+    site_log: List[Tuple[str, str, str]] = field(default_factory=list)
 
 
 def _merge(stored: Sequence[Signal], fresh: Sequence[Signal]) -> List[Signal]:
@@ -104,10 +106,14 @@ def refresh_contact(
     if domain not in cache.jobs:
         cache.jobs[domain] = sources.jobs(domain)
     if domain not in cache.site:
-        cache.site[domain] = [
-            s for prev, curr in sources.site_pages(domain)
-            for s in site_signals(prev, curr, site_classifier, today)
-        ]
+        cache.site[domain] = []
+        for prev, curr in sources.site_pages(domain):
+            verdict = diff_snapshots(prev, curr)
+            found = site_signals(prev, curr, site_classifier, today)
+            outcome = ("redesign, ignored" if verdict.redesign else
+                       f"{len(found)} signal(s)" if found else "no signal")
+            cache.site_log.append((curr.url, outcome, verdict.reason))
+            cache.site[domain].extend(found)
     fresh += cache.news[domain]
     fresh += hiring_signals(cache.jobs[domain], contact, today)
     fresh += cache.site[domain]
@@ -151,6 +157,7 @@ def run_refresh(
         ))
     assert len(report.results) == len(selected), "every selected contact must be refreshed"
     report.company_lookups = {"companies": len(cache.news), "contacts": len(selected)}
+    report.site_log = list(cache.site_log)
     return report
 
 

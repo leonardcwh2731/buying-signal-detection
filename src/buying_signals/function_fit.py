@@ -13,9 +13,10 @@ moves, their own posts) always fit.
 
 from __future__ import annotations
 
+import re
 from typing import Dict, FrozenSet
 
-from .models import COMPANY_NEWS, HIRING, Signal
+from .models import COMPANY_NEWS, HIRING, SITE_CHANGE, Signal
 
 # Contact title -> function lane. First match wins, most specific first. # example values
 _TITLE_LANES = (
@@ -56,11 +57,27 @@ _HIRING_FIT: Dict[str, FrozenSet[str]] = {
 }
 
 
+# Lane -> website change labels it can credibly talk about. # example values
+_SITE_FIT: Dict[str, FrozenSet[str]] = {
+    "finance": frozenset(),
+    "people": frozenset({"new_hire", "team_promotion"}),
+    "engineering": frozenset({"new_service"}),
+    "creative": frozenset({"new_work", "messaging_change", "new_hire", "team_promotion"}),
+    "marketing": frozenset({"new_work", "new_service", "messaging_change"}),
+    "sales": frozenset({"new_work", "new_service"}),
+    "operations": frozenset({"new_service"}),
+}
+
+_FIT_TABLES = {COMPANY_NEWS: _NEWS_FIT, HIRING: _HIRING_FIT, SITE_CHANGE: _SITE_FIT}
+
+
 def function_lane(job_title: str) -> str:
     """The contact's function lane, or "" if the title does not say."""
-    text = f" {(job_title or '').lower()} "
+    text = " ".join(re.findall(r"[a-z0-9&]+", (job_title or "").lower()))
+    padded = f" {text} "
     for lane, needles in _TITLE_LANES:
-        if any(n in text for n in needles):
+        # Whole-word match: "cto" must not fire inside "director".
+        if any(f" {n.strip()} " in padded for n in needles):
             return lane
     return ""
 
@@ -69,25 +86,28 @@ def fits(signal: Signal, job_title: str) -> bool:
     """True when `signal` is a legitimate hook for someone with `job_title`.
 
     Executives (CEO, founder) take any company-level signal: the whole company is
-    their job. Site changes are company-level positioning and pass for every lane.
+    their job. News is judged by event type, hiring by the role's department, website
+    changes by their label.
     """
-    if signal.type not in (COMPANY_NEWS, HIRING):
-        return True
+    table = _FIT_TABLES.get(signal.type)
+    if table is None:
+        return True  # about the person themselves
     lane = function_lane(job_title)
-    if not lane or lane == "executive":
+    if not lane or lane == "executive" or lane not in table:
         return True
-    if signal.type == COMPANY_NEWS:
-        allowed = _NEWS_FIT.get(lane)
-        return not (allowed and signal.event_type) or signal.event_type in allowed
-    allowed = _HIRING_FIT.get(lane)
-    return not (allowed and signal.department) or signal.department in allowed
+    label = signal.department if signal.type == HIRING else signal.event_type
+    if not label:
+        return True  # untyped: cannot prove a mismatch
+    return label in table[lane]
 
 
 def fit_reason(signal: Signal, job_title: str) -> str:
     """Short human explanation of a rejection, for the audit log."""
     lane = function_lane(job_title) or "unknown"
-    label = signal.event_type or signal.department or signal.type
-    return f"{label!r} does not fit a {lane} role"
+    label = signal.department if signal.type == HIRING else signal.event_type
+    article = "an" if label[:1] in "aeiou" else "a"
+    what = {HIRING: f"{article} {label} job opening", COMPANY_NEWS: f"{label} news",
+            SITE_CHANGE: f"a website change ({label})"}.get(signal.type, signal.type)
+    return f"{what} is not a hook for a {lane} role"
 
 
-__all__ = ["function_lane", "fits", "fit_reason"]

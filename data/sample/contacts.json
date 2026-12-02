@@ -1,0 +1,161 @@
+[
+  {
+    "contact_id": "c01",
+    "full_name": "Kristin Davis",
+    "job_title": "Director of Marketing",
+    "company": "Lumen Goods",
+    "company_domain": "lumengoods.example.com",
+    "tier": "A",
+    "rank": 1,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c02",
+    "full_name": "Janet Cooper",
+    "job_title": "Chief Financial Officer",
+    "company": "Lumen Goods",
+    "company_domain": "lumengoods.example.com",
+    "tier": "A",
+    "rank": 2,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c03",
+    "full_name": "Sarah Boone",
+    "job_title": "Art Director",
+    "company": "Tallgrass Outdoor",
+    "company_domain": "harborpine.example.com",
+    "tier": "A",
+    "rank": 3,
+    "country": "US",
+    "stored_signals": [
+      {
+        "type": "job_change",
+        "summary": "Joined Tallgrass Outdoor as Art Director",
+        "event_date": "2024-01-06",
+        "detected_on": "2025-12-16",
+        "source": "linkedin_profile"
+      }
+    ]
+  },
+  {
+    "contact_id": "c04",
+    "full_name": "Katrina Doyle",
+    "job_title": "Brand Manager",
+    "company": "Copperleaf Health",
+    "company_domain": "copperleafhealth.example.com",
+    "tier": "B",
+    "rank": 4,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c05",
+    "full_name": "Laurie Williams",
+    "job_title": "Head of Growth",
+    "company": "Bluefin Apparel",
+    "company_domain": "bluefinapparel.example.com",
+    "tier": "B",
+    "rank": 5,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c06",
+    "full_name": "Mary Edwards",
+    "job_title": "Director of Operations",
+    "company": "Tallgrass Outdoor",
+    "company_domain": "tallgrassoutdoor.example.com",
+    "tier": "B",
+    "rank": 6,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c07",
+    "full_name": "Cassandra Mendez",
+    "job_title": "CEO",
+    "company": "Orchard Lane Studio",
+    "company_domain": "orchardlanestudio.example.com",
+    "tier": "C",
+    "rank": 7,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c08",
+    "full_name": "Mary Stewart",
+    "job_title": "Sales Director",
+    "company": "Quarry Point Logistics",
+    "company_domain": "quarrypointlogistics.example.com",
+    "tier": "C",
+    "rank": 8,
+    "country": "US",
+    "stored_signals": [
+      {
+        "type": "promotion",
+        "summary": "Promoted to Sales Director (undated)",
+        "event_date": null,
+        "detected_on": "2025-07-19",
+        "source": "email_domain_guess"
+      }
+    ]
+  },
+  {
+    "contact_id": "c09",
+    "full_name": "Scott Whitaker",
+    "job_title": "Product Marketing Manager",
+    "company": "Bluefin Apparel",
+    "company_domain": "bluefinapparel.example.com",
+    "tier": "C",
+    "rank": 9,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c10",
+    "full_name": "Krista Jimenez",
+    "job_title": "Marketing Director",
+    "company": "Fernway Kitchens",
+    "company_domain": "fernwaykitchens.example.com",
+    "tier": "C",
+    "rank": 10,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c11",
+    "full_name": "Anita Perez",
+    "job_title": "Brand Lead",
+    "company": "Fernway Kitchens",
+    "company_domain": "fernwaykitchens.example.com",
+    "tier": "C",
+    "rank": 11,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c12",
+    "full_name": "Bradley Lopez",
+    "job_title": "Account Director",
+    "company": "Quarry Point Logistics",
+    "company_domain": "quarrypointlogistics.example.com",
+    "tier": "D",
+    "rank": null,
+    "country": "US",
+    "stored_signals": []
+  },
+  {
+    "contact_id": "c13",
+    "full_name": "Amy Cortez",
+    "job_title": "Founder",
+    "company": "Orchard Lane Studio",
+    "company_domain": "orchardlanestudio.example.com",
+    "tier": "E",
+    "rank": null,
+    "country": "US",
+    "stored_signals": []
+  }
+]

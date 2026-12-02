@@ -1,0 +1,56 @@
+{
+  "lumengoods.example.com": [
+    {
+      "title": "Lumen Goods launches the Arc trail stove",
+      "published_on": "2026-03-14",
+      "outlet": "Gear Daily",
+      "url": "https://news.example.com/a1"
+    },
+    {
+      "title": "First look: the Arc trail stove from Lumen Goods launches in May",
+      "published_on": "2026-03-15",
+      "outlet": "Outdoor Wire",
+      "url": "https://news.example.com/a2"
+    },
+    {
+      "title": "Lumen Goods reports Q4 revenue up 18%",
+      "published_on": "2026-03-13",
+      "outlet": "Retail Ledger",
+      "url": "https://news.example.com/a3"
+    },
+    {
+      "title": "Lumen Goods launches the Arc trail stove",
+      "published_on": "2026-03-14",
+      "outlet": "Syndicated copy",
+      "url": "https://news.example.com/a4"
+    },
+    {
+      "title": "Lumen Goods named best gear brand of 2024",
+      "published_on": "2025-02-09",
+      "outlet": "Gear Daily",
+      "url": "https://news.example.com/a5"
+    }
+  ],
+  "tallgrassoutdoor.example.com": [
+    {
+      "title": "Tallgrass Outdoor opens a second distribution center in Denver",
+      "published_on": "2026-03-12",
+      "outlet": "Supply Chain Today",
+      "url": "https://news.example.com/b1"
+    }
+  ],
+  "fernwaykitchens.example.com": [
+    {
+      "title": "Fernway Kitchens wins regional design award for its spring campaign",
+      "published_on": "2026-03-10",
+      "outlet": "Design Notes",
+      "url": "https://news.example.com/c1"
+    },
+    {
+      "title": "Ten kitchen trends to watch",
+      "published_on": "2026-03-14",
+      "outlet": "Home Weekly",
+      "url": "https://news.example.com/c2"
+    }
+  ]
+}

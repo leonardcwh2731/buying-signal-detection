@@ -75,6 +75,7 @@ class FixtureSources:
         self._jobs = read("jobs.json")
         self._sites = read("site_snapshots.json")
         self.calls: Counter = Counter()
+        self._baselined: set = set()
 
     def positions(self, contact: Contact) -> List[Position]:
         self.calls["profile"] += 1
@@ -94,6 +95,11 @@ class FixtureSources:
         return self._jobs.get(domain, [])
 
     def site_pages(self, domain: str) -> List[Tuple[Optional[Snapshot], Snapshot]]:
+        """First call: (stored snapshot, today's fetch). Later calls: the baseline has
+        moved to today's fetch and the page has not changed again."""
         self.calls["site"] += 1
-        return [(_snapshot(p.get("previous")), _snapshot(p["current"]))
-                for p in self._sites.get(domain, [])]
+        pages = self._sites.get(domain, [])
+        if domain in self._baselined:
+            return [(_snapshot(p["current"]), _snapshot(p["current"])) for p in pages]
+        self._baselined.add(domain)
+        return [(_snapshot(p.get("previous")), _snapshot(p["current"])) for p in pages]

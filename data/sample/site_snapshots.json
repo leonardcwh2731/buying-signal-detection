@@ -1,0 +1,90 @@
+{
+  "lumengoods.example.com": [
+    {
+      "previous": {
+        "url": "https://lumengoods.example.com/work",
+        "kind": "case_studies",
+        "items": {
+          "w1": "Trail kitchen kit relaunch",
+          "w2": "Winter catalog"
+        }
+      },
+      "current": {
+        "url": "https://lumengoods.example.com/work",
+        "kind": "case_studies",
+        "items": {
+          "w1": "Trail kitchen kit relaunch",
+          "w2": "Winter catalog",
+          "w3": "Arc stove launch film"
+        }
+      }
+    }
+  ],
+  "tallgrassoutdoor.example.com": [
+    {
+      "previous": {
+        "url": "https://tallgrassoutdoor.example.com/about",
+        "kind": "about",
+        "text": "Tallgrass Outdoor makes durable outdoor gear for people who camp with kids. We test every product on real family trips and repair what we sell for life. Our packs, shelters and camp kitchens are designed in Colorado and built by partners we visit every season. We publish our repair rates, our material sources and our return numbers each spring, because a family should know what they are buying before a long weekend in the mountains.  Copyright 2025."
+      },
+      "current": {
+        "url": "https://tallgrassoutdoor.example.com/about",
+        "kind": "about",
+        "text": "Tallgrass Outdoor makes durable outdoor gear for people who camp with kids. We test every product on real family trips and repair what we sell for life. Our packs, shelters and camp kitchens are designed in Colorado and built by partners we visit every season. We publish our repair rates, our material sources and our return numbers each spring, because a family should know what they are buying before a long weekend in the mountains.  Copyright 2026."
+      }
+    }
+  ],
+  "orchardlanestudio.example.com": [
+    {
+      "previous": {
+        "url": "https://orchardlanestudio.example.com/team",
+        "kind": "team",
+        "people": {
+          "Alexandra Tran": "Executive Producer",
+          "Martin Mullen": "Editor",
+          "Zachary Camacho": "Colorist",
+          "Kayla Hicks": "Producer",
+          "Heather Ray": "Studio Manager"
+        }
+      },
+      "current": {
+        "url": "https://orchardlanestudio.example.com/team",
+        "kind": "team",
+        "people": {
+          "Alexandra Tran": "Head of Production",
+          "Martin Mullen": "Editor",
+          "Zachary Camacho": "Colorist",
+          "Kayla Hicks": "Producer",
+          "Heather Ray": "Studio Manager",
+          "Sarah White": "Senior Animator"
+        }
+      }
+    },
+    {
+      "previous": {
+        "url": "https://orchardlanestudio.example.com/services",
+        "kind": "services",
+        "items": {
+          "s0": "Old service 0",
+          "s1": "Old service 1",
+          "s2": "Old service 2",
+          "s3": "Old service 3",
+          "s4": "Old service 4",
+          "s5": "Old service 5"
+        }
+      },
+      "current": {
+        "url": "https://orchardlanestudio.example.com/services",
+        "kind": "services",
+        "items": {
+          "n0": "New service 0",
+          "n1": "New service 1",
+          "n2": "New service 2",
+          "n3": "New service 3",
+          "n4": "New service 4",
+          "n5": "New service 5"
+        }
+      }
+    }
+  ]
+}
