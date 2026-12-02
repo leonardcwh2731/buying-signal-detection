@@ -25,7 +25,7 @@ from .dedup import DuplicateJudge, RuleJudge, dedupe
 from .hiring import hiring_signals
 from .hook import best_hook, rank_signals
 from .job_moves import detect_job_moves, prune_stale_job_signals
-from .models import Contact, Hook, Signal
+from .models import HIRING, Contact, Hook, Signal
 from .posts_news import KeywordNewsClassifier, NewsClassifier, news_signals, post_signals
 from .site_changes import RuleSiteClassifier, SiteChangeClassifier, diff_snapshots, site_signals
 from .sources import SignalSources
@@ -78,8 +78,13 @@ class _CompanyCache:
 
 
 def _merge(stored: Sequence[Signal], fresh: Sequence[Signal]) -> List[Signal]:
-    """Union by signal key; a fresh copy replaces a stored one with the same key."""
-    by_key = {s.key(): s for s in stored}
+    """Union by signal key; a fresh copy replaces a stored one with the same key.
+
+    Job postings are perishable state: a filled role disappears from the source. Stored
+    postings are therefore replaced wholesale by today's fetch, even when it is empty,
+    so a closed role never keeps saying "they're hiring".
+    """
+    by_key = {s.key(): s for s in stored if s.type != HIRING}
     by_key.update({s.key(): s for s in fresh})
     return list(by_key.values())
 

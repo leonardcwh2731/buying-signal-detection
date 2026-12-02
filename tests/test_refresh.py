@@ -45,3 +45,13 @@ def test_end_to_end_rules_fire_on_fixtures(today):
     assert sum(len(r.duplicates) for r in report.results) >= 2
     assert sum(len(r.unfit) for r in report.results) >= 3
     assert all(r.hook.reason for r in report.results)
+
+
+def test_closed_job_posting_is_not_carried_forward(today):
+    from conftest import make_signal
+
+    from buying_signals.refresh import _merge
+
+    old_post = make_signal("hiring", "Hiring: Brand Designer", url="closed")
+    news = make_signal("company_news", "Acme launches")
+    assert _merge([old_post, news], []) == [news]
