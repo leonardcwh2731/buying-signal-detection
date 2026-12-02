@@ -55,3 +55,11 @@ def test_closed_job_posting_is_not_carried_forward(today):
     old_post = make_signal("hiring", "Hiring: Brand Designer", url="closed")
     news = make_signal("company_news", "Acme launches")
     assert _merge([old_post, news], []) == [news]
+
+
+def test_buyers_fill_the_window_first_and_connectors_top_up():
+    cs = [make_contact(contact_id="conn1", rank=1, is_buyer=False),
+          make_contact(contact_id="buy5", rank=5),
+          make_contact(contact_id="buy9", rank=9),
+          make_contact(contact_id="conn2", rank=2, is_buyer=False)]
+    assert [c.contact_id for c in select_window(cs, 3)] == ["buy5", "buy9", "conn1"]

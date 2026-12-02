@@ -70,7 +70,7 @@ def main() -> None:
     report = run_refresh(contacts, sources, ledger, today, window=WINDOW)
     skipped = len(contacts) - report.window_size
     print(f"Window: top {report.window_size} reachable contacts by rank "
-          f"({skipped} left out: Tier D/E or ranked below the window). "
+          f"(buyers first, connectors top up; {skipped} left out: Tier D/E or past the window). "
           f"All {report.window_size} refreshed; no age-based skips.")
 
     rule(f"Signal feed, day 1 ({today})")

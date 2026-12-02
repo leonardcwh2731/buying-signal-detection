@@ -26,11 +26,11 @@ from typing import Dict, List, Optional, Protocol
 
 from .models import SITE_CHANGE, Signal
 
-MIN_CHANGED_WORDS = 25  # example values
-MIN_CHANGED_RATIO = 0.08  # example values
-REDESIGN_TEXT_RATIO = 0.80  # example values
-REDESIGN_ITEM_TURNOVER = 0.70  # example values
-REDESIGN_MIN_ITEMS = 5  # example values
+MIN_CHANGED_WORDS = 25  # production value
+MIN_CHANGED_RATIO = 0.08  # production value
+REDESIGN_TEXT_RATIO = 0.80  # production value
+REDESIGN_ITEM_TURNOVER = 0.70  # production value
+REDESIGN_MIN_ITEMS = 5  # production value
 
 _STOP = frozenset("the a an and or for in on of to with is are was by at from our we you "
                   "your their it this that as be has have will".split())

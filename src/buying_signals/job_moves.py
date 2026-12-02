@@ -17,8 +17,8 @@ from typing import List, Optional, Sequence
 
 from .models import JOB_CHANGE, JOB_MOVE_TYPES, NEW_ROLE, PROMOTION, Contact, Position, Signal
 
-DETECTION_WINDOW_DAYS = 90  # example values
-FRESHNESS_DAYS = 183  # example values: roughly six months
+DETECTION_WINDOW_DAYS = 90  # production value
+FRESHNESS_DAYS = 183  # production value: roughly six months
 
 
 def _norm(text: str) -> str:

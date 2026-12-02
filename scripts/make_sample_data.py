@@ -44,7 +44,7 @@ COMPANIES = {
     "fernway": "Fernway Kitchens",
 }
 
-# (key, title, company key, tier, rank)
+# (key, title, company key, tier, rank). c11 is a connector (a peer, not a buyer).
 PEOPLE = [
     ("c01", "VP Marketing", "lumen", "A", 1),
     ("c02", "Chief Financial Officer", "lumen", "A", 2),
@@ -78,6 +78,7 @@ def contacts() -> list:
             "tier": tier,
             "rank": rank,
             "country": "US",
+            "is_buyer": key != "c11",
             "stored_signals": [],
         }
         if key == "c03":

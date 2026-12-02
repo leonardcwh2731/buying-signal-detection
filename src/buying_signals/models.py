@@ -45,6 +45,7 @@ class Contact:
     tier: str  # A/B/C reachable, D unreachable, E never contact
     rank: Optional[int]  # continuous rank across the reachable pool; None for D/E
     country: str = "US"
+    is_buyer: bool = True  # client/prospect; False for connectors (peers, partners, vendors)
     stored_signals: List["Signal"] = field(default_factory=list)
 
 

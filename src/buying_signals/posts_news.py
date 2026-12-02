@@ -15,8 +15,8 @@ from typing import Dict, List, Optional, Protocol, Sequence
 from .models import COMPANY_NEWS, LINKEDIN_POST, Signal
 
 POST_WINDOW_DAYS = 30  # example values
-NEWS_WINDOW_DAYS = 7  # example values
-MAX_POSTS = 2  # example values
+NEWS_WINDOW_DAYS = 7  # production value
+MAX_POSTS = 2  # production value: posts shown per contact
 
 
 def _parse_day(raw: str) -> Optional[date]:

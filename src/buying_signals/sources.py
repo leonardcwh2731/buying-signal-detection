@@ -57,7 +57,8 @@ def load_contacts(sample_dir: Path) -> List[Contact]:
         contacts.append(Contact(
             contact_id=c["contact_id"], full_name=c["full_name"], job_title=c["job_title"],
             company=c["company"], company_domain=c["company_domain"], tier=c["tier"],
-            rank=c.get("rank"), country=c.get("country", "US"), stored_signals=stored,
+            rank=c.get("rank"), country=c.get("country", "US"),
+            is_buyer=c.get("is_buyer", True), stored_signals=stored,
         ))
     return contacts
 

@@ -15,8 +15,8 @@ from typing import Dict, List, Optional, Sequence
 
 from .models import HIRING, Contact, Signal
 
-POSTING_MAX_AGE_DAYS = 45  # example values
-MAX_POSTINGS = 3  # example values
+POSTING_MAX_AGE_DAYS = 45  # production value
+MAX_POSTINGS = 3  # production value
 
 _STOP = {"senior", "junior", "lead", "head", "the", "and", "of", "for", "manager", "director",
          "associate", "assistant", "vice", "president", "vp", "chief", "global", "sr", "jr"}

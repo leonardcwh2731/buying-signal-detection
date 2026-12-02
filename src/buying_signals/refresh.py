@@ -30,7 +30,7 @@ from .posts_news import KeywordNewsClassifier, NewsClassifier, news_signals, pos
 from .site_changes import RuleSiteClassifier, SiteChangeClassifier, diff_snapshots, site_signals
 from .sources import SignalSources
 
-DAILY_WINDOW = 100  # example values
+DAILY_WINDOW = 100  # production value: daily window; weekly runs cover the whole pool
 REACHABLE_TIERS = ("A", "B", "C")
 
 
@@ -40,9 +40,13 @@ def should_refresh(contact: Contact) -> bool:
 
 
 def select_window(contacts: Sequence[Contact], size: int = DAILY_WINDOW) -> List[Contact]:
-    """Top `size` reachable contacts by rank (rank 1 first)."""
+    """Top `size` reachable contacts: buyers first by rank, connectors top up the rest.
+
+    Buyers-first is an ORDER, not an exclusion: a thin roster still fills the window with
+    its best connectors instead of refreshing fewer contacts.
+    """
     pool = [c for c in contacts if c.tier in REACHABLE_TIERS and c.rank is not None]
-    return sorted(pool, key=lambda c: c.rank)[:size]
+    return sorted(pool, key=lambda c: (not c.is_buyer, c.rank))[:size]
 
 
 @dataclass

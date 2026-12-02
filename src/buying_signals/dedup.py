@@ -25,8 +25,8 @@ from typing import Iterable, List, Protocol, Sequence, Set, Tuple
 
 from .models import COMPANY_NEWS, HIRING, LINKEDIN_POST, SITE_CHANGE, Signal
 
-PAIR_FLOOR = 0.25  # example values: a shortlist threshold, never a verdict
-MIN_TOKENS = 3
+PAIR_FLOOR = 0.25  # production value: a shortlist threshold, never a verdict
+MIN_TOKENS = 3  # production value
 
 # Higher survives. The most first-party, specific record of the happening wins.
 PRECEDENCE = {HIRING: 4, LINKEDIN_POST: 3, COMPANY_NEWS: 2, SITE_CHANGE: 1}
