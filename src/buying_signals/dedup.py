@@ -95,7 +95,8 @@ class RuleJudge:
 
     Same happening if: same URL; or a job title is quoted in the other item; or the two
     share at least three distinctive words (company name removed) covering 60% of the
-    shorter one. Two reports that differ in one key word ("Q1" vs "Q2") stay separate.
+    shorter one. Items that each name a number or period, and name different ones
+    ("Q1" vs "Q2", "2025" vs "2026"), stay separate however similar the rest is.
     """
 
     MIN_SHARED = 3  # example values
@@ -111,6 +112,10 @@ class RuleJudge:
                 out.append((i, j))
                 continue
             ta, tb = tokens(a.summary) - noise, tokens(b.summary) - noise
+            nums_a = {t for t in ta if any(ch.isdigit() for ch in t)}
+            nums_b = {t for t in tb if any(ch.isdigit() for ch in t)}
+            if nums_a and nums_b and not nums_a & nums_b:
+                continue
             shared = ta & tb
             if len(shared) >= self.MIN_SHARED and \
                     len(shared) / max(min(len(ta), len(tb)), 1) >= self.MIN_SHARE:
