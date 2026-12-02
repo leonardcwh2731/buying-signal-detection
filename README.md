@@ -17,28 +17,27 @@ An agency founder has hundreds of past clients and contacts who have gone quiet.
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
-    R[(Ranked contact pool<br/>Supabase Postgres)] --> W["Select window<br/>buyers first,<br/>connectors top up"]
-    W --> P["RapidAPI LinkedIn<br/>profile:<br/>job change /<br/>promotion / new role"]
-    W --> L["RapidAPI LinkedIn<br/>posts"]
-    W --> C{Company already<br/>fetched this run?}
-    C -- no --> N["Google News RSS via<br/>Apify:<br/>classify, dedupe<br/>titles"]
-    C -- no --> J["RapidAPI company<br/>jobs:<br/>recency, country,<br/>dept"]
-    C -- no --> S["Website: static<br/>fetch, Playwright<br/>for JS shells;<br/>snapshot diff"]
-    P & L & N & J & S --> M["Merge with stored<br/>signals"]
-    M --> X[Prune stale moves]
-    X --> D["Cross-source dedup<br/>shortlist + Claude<br/>judge"]
-    D --> B[Drop burned signals]
-    B --> F[Function fit<br/>vs job title]
-    F --> H[Best hook + reason]
-    H -- email sent --> BL[(Burn ledger)]
+    R[("Ranked<br/>contacts")] --> W["Pick today's<br/>contacts,<br/>buyers first"]
+    W --> P["Check job<br/>changes<br/>(RapidAPI)"]
+    W --> L["Read their<br/>posts<br/>(RapidAPI)"]
+    W --> C{"Company seen<br/>this run?"}
+    C -->|"no"| N["Find news<br/>(Google<br/>News, Apify)"]
+    C -->|"no"| J["Find job<br/>openings<br/>(RapidAPI)"]
+    C -->|"no"| S["Spot website<br/>changes"]
+    P & L & N & J & S --> M["Merge, drop<br/>stale job<br/>moves"]
+    M --> D["Remove<br/>duplicates<br/>(Claude)"]
+    D --> B["Drop used or<br/>off-role<br/>signals"]
+    B --> H["Pick the<br/>best hook"]
+    H -->|"email sent"| BL[("Used-signal<br/>list")]
     BL --> B
 ```
 
-1. **Window.** Production refreshes the top 100 digestible contacts every day (buyers first, connectors top up the window) and the whole digestible pool once a week. Every selected contact is refreshed; Tier E (do not contact) is the only exclusion. A runtime assertion fails the run if any selected contact would be skipped.
-2. **Detect.** Job moves come from the LinkedIn position list and its start dates; posts must be original and recent (RapidAPI Professional Network Data API, 20 worker threads sharing one 300 requests/minute limiter). News comes from a Google News RSS search run through an Apify actor (capped at 4 concurrent runs). Job postings come from the same RapidAPI account. Websites are fetched statically first and rendered in headless Chromium (Playwright) only when the page is a JavaScript shell. News, jobs and website diffs are company-level, so each is fetched once per company per run.
-3. **Clean.** Stored move signals older than the freshness window are pruned. Duplicates are shortlisted cheaply (same link, a job title quoted in a post, word overlap) and confirmed by Claude; the most first-party copy survives. Website diffs that pass the deterministic gate are labelled by Claude.
-4. **Choose.** Burned and unfit signals are removed before scoring, so they cannot win. The rest are scored by type and age, and the top one becomes the hook. No usable signal is a valid result: the email then leans on shared history.
+1. **Pick today's contacts.** Every day the top 100 contacts worth suggesting are refreshed (buyers first, people who can introduce others fill the rest), and the whole pool once a week. Every picked contact is refreshed; only do-not-contact people (Tier E) are left out. The run stops if any picked contact would be skipped.
+2. **Find signals.** Job changes come from the person's LinkedIn job history and start dates; posts must be their own and recent (both from RapidAPI, 20 workers sharing one limit of 300 requests a minute). News comes from a Google News search run through Apify (at most 4 at once). Job openings come from the same RapidAPI account. Websites are read as plain pages first and opened in a real browser only when the page needs one to show its content. News, job openings and website changes belong to the company, so each is fetched once per company per run.
+3. **Merge, drop stale job moves, remove duplicates.** Saved job-move signals older than the freshness window are dropped. Likely duplicates are flagged cheaply (same link, a job title quoted in a post, overlapping words) and confirmed by Claude; the copy closest to the source wins. Website changes that pass a fixed rule are labelled by Claude.
+4. **Drop used or off-role signals, pick the best hook.** Signals already used in an email, or that do not fit the person's role, are removed before scoring, so they cannot win. The rest are scored by type and age, and the top one becomes the hook. No usable signal is a fine result: the email then leans on shared history.
 
 More detail in [docs/architecture.md](docs/architecture.md).
 

@@ -3,33 +3,34 @@
 ## Flow
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
-    subgraph Select
-        POOL[("Ranked pool,<br/>Supabase Postgres")] --> WIN["select_window<br/>buyers first, Tier<br/>A/B/C"]
-        WIN --> GUARD{should_refresh<br/>for every contact?}
-        GUARD -- no --> FAIL[AssertionError:<br/>window shrank]
+    subgraph Select["Pick people"]
+        POOL[("Ranked<br/>contacts")] --> WIN["Buyers first<br/>from tiers<br/>A to C"]
+        WIN --> GUARD{"Any contact<br/>left out?"}
+        GUARD -->|"yes"| FAIL["Stop the run"]
     end
 
-    subgraph Detect["Detect (per contact)"]
-        GUARD -- yes --> PROF["RapidAPI LinkedIn<br/>profile"] --> MOVES["job_moves.detect_job_moves"]
-        GUARD -- yes --> POSTS["RapidAPI LinkedIn<br/>posts"] --> PS["posts_news.post_signals"]
+    subgraph Detect["Each contact"]
+        GUARD -->|"no"| PROF["Check job<br/>changes<br/>(RapidAPI)"]
+        GUARD -->|"no"| POSTS["Read their<br/>posts<br/>(RapidAPI)"]
     end
 
-    subgraph Company["Detect (once per<br/>company per run)"]
-        GUARD -- yes --> CACHE{in company cache?}
-        CACHE -- no --> NEWS["Google News RSS via<br/>Apify"] --> NS["posts_news.news_signals"]
-        CACHE -- no --> JOBS["RapidAPI company<br/>jobs"] --> HS["hiring.hiring_signals"]
-        CACHE -- no --> SITE["Static fetch,<br/>Playwright if JS<br/>shell"] --> DIFF["site_changes.diff_snapshots"] --> CLS[Claude classifier] --> SS[site_signals]
+    subgraph Company["Once per<br/>company"]
+        GUARD -->|"no"| CACHE{"Company seen<br/>this run?"}
+        CACHE -->|"no"| NEWS["Find news<br/>(Google<br/>News, Apify)"]
+        CACHE -->|"no"| JOBS["Find job<br/>openings<br/>(RapidAPI)"]
+        CACHE -->|"no"| SITE["Compare site<br/>to last time"] --> CLS["Label the<br/>change<br/>(Claude)"]
     end
 
-    MOVES & PS & NS & HS & SS --> MERGE["merge with stored<br/>signals<br/>by signal key"]
-    MERGE --> PRUNE["job_moves.prune_stale_job_signals"]
-    PRUNE --> DEDUP["dedup.dedupe<br/>shortlist + Claude<br/>judge + precedence"]
-    DEDUP --> BURN[burn.drop_burned]
-    BURN --> FIT[function_fit.fits]
-    FIT --> HOOK[hook.best_hook]
-    HOOK --> OUT["Hook + reason per<br/>contact"]
-    OUT -. on send .-> LEDGER[(BurnLedger, SQLite)]
+    PROF & POSTS & NEWS & JOBS & CLS --> MERGE["Add saved<br/>signals"]
+    MERGE --> PRUNE["Drop stale<br/>job moves"]
+    PRUNE --> DEDUP["Remove<br/>duplicates<br/>(Claude)"]
+    DEDUP --> BURN["Drop signals<br/>already used"]
+    BURN --> FIT["Keep ones<br/>that fit<br/>the role"]
+    FIT --> HOOK["Pick the<br/>best hook"]
+    HOOK --> OUT["Hook and<br/>reason per<br/>contact"]
+    OUT -.->|"on send"| LEDGER[("Used-signal<br/>list")]
     LEDGER -.-> BURN
 ```
 
